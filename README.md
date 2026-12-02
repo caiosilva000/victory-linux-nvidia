@@ -18,11 +18,15 @@ donations buy nothing but time spent on the next fix.
 
 ---
 
+> **The default branch is now [`Kowalski`](https://github.com/dfmbrollins/victory-linux-nvidia/tree/Kowalski)**
+> (the unified-memory build, where all current work goes). This `linux` branch is the earlier copying build,
+> kept with its prebuilt releases; it is no longer being developed.
+
 ## Two branches: where development happens now (2026-12-02)
 
 | Branch | What it is | Status |
 |---|---|---|
-| **`linux`** (this page, the releases) | The cool_fox-based build: title memory copied between the PC and the card | Stable; prebuilt downloads. Numbers below are from 2026-11-29 and are not being updated |
+| **`linux`** (this branch, the releases) | The cool_fox-based build: title memory copied between the PC and the card | Stable; prebuilt downloads. Numbers below are from 2026-11-29 and are not being updated |
 | **[`Kowalski`](https://github.com/dfmbrollins/victory-linux-nvidia/tree/Kowalski)** | The unified-memory build: the card reads title memory where the title wrote it, no per-frame copies. Based on [lobomfz/VIctory-xmem](https://github.com/lobomfz/VIctory-xmem) and CrumblePaste's NVIDIA route (an NVIDIA Vulkan layer in place of xmem's patched AMD driver) | **Where all current work goes.** Experimental: build from source, see its [TESTING-UM-NVIDIA.md](https://github.com/dfmbrollins/victory-linux-nvidia/blob/Kowalski/TESTING-UM-NVIDIA.md) |
 
 What `Kowalski` has that `linux` does not (RTX 5070, 70 % city save, 1080p output):
