@@ -18,7 +18,32 @@ donations buy nothing but time spent on the next fix.
 
 ---
 
-## Where it stands
+## Two branches: where development happens now (2026-12-02)
+
+| Branch | What it is | Status |
+|---|---|---|
+| **`linux`** (this page, the releases) | The cool_fox-based build: title memory copied between the PC and the card | Stable; prebuilt downloads. Numbers below are from 2026-11-29 and are not being updated |
+| **[`Kowalski`](https://github.com/dfmbrollins/victory-linux-nvidia/tree/Kowalski)** | The unified-memory build: the card reads title memory where the title wrote it, no per-frame copies. Based on [lobomfz/VIctory-xmem](https://github.com/lobomfz/VIctory-xmem) and CrumblePaste's NVIDIA route (an NVIDIA Vulkan layer in place of xmem's patched AMD driver) | **Where all current work goes.** Experimental: build from source, see its [TESTING-UM-NVIDIA.md](https://github.com/dfmbrollins/victory-linux-nvidia/blob/Kowalski/TESTING-UM-NVIDIA.md) |
+
+What `Kowalski` has that `linux` does not (RTX 5070, 70 % city save, 1080p output):
+
+- **About 4.5 GB less system RAM**: title memory is shared with the card instead of mirrored.
+- **No shader compiles during play, and the world in about a minute** (about five before this fix). NVIDIA's driver numbers
+  each embedded (static) sampler in the order pipelines first name it and keeps that number in the compiled code
+  and in its caches' keys. vkd3d-proton makes pipelines on several threads, so the order changed every run and
+  ~800 pipelines were compiled again at every start, their draws skipped until ready. The NVIDIA layer now names
+  every known sampler in a fixed order on every device.
+- **Wide loads on by default** in the shader translator: 2–4 ms less card time a frame in two measured sessions.
+- City: **~42–45 ms a frame** (~23 fps), with the CPU path at ~20 ms: the card is now the limit.
+
+**What we are working on:** the card's time. Profiling (NVIDIA Nsight Graphics GPU Trace, our own per-pipeline
+timer) shows the card busy ~42 ms a frame but using under 10 % of its shader throughput: ~13,600 small commands
+and ~1,500 barriers a frame, and the console's 64-wide waves emulated on NVIDIA's 32-wide ones. Next: fewer
+in-shader synchronisations for the emulated waves, narrower barriers, then merging runs of draws; after that, VRAM.
+
+---
+
+## Where the `linux` build stands (2026-11-29)
 
 Measured in the opening prison scenes (Series X profile, 1080p output) on the test machine below.
 Every number is from a scripted run: launch, wait for the scene, measure 150 s.
@@ -45,7 +70,8 @@ controller vibration only in the main menu; some texture and lighting pop-in aft
 for speed, see below); near terrain (sand under the mangroves) missing up close in the boat mission; faint
 squares in some skies. What limits the frame depends on the scene: in the prologue cutscene the card's
 queue is busy ~98 % of the time; in the city the card waits ~12 ms a frame for the thread that prepares
-and submits GPU work, and the title's own threads wait for a free core. The CPU side is the current focus.
+and submits GPU work, and the title's own threads wait for a free core. That copying cost is what the
+unified-memory build on `Kowalski` removes (see above).
 
 **Test machine:** Arch Linux, KDE Plasma (Wayland), AMD Ryzen 5 7600X (12 threads), NVIDIA GeForce
 RTX 5070 12 GB, Wine-staging 11.22 with a patched wineserver, vkd3d-proton (master), DXVK's dxgi.
@@ -209,6 +235,10 @@ commit references in the history.
 - **[SlaktarnVI](https://github.com/Slaktarn700/SlaktarnVI)** (Slaktarn700): card-step learning.
 - **[Victory-United](https://github.com/Fayberr/Victory-United)** (Fayberr): the BVH-miss switch's port.
 - **[TRIDENT](https://github.com/ECHOZwei/TRIDENT)** (ECHOZwei): the release profile and thread advice.
+- **[VIctory-xmem](https://github.com/lobomfz/VIctory-xmem)** (lobomfz and contributors): the unified-memory
+  build `Kowalski` is based on, and the keep-awake idea; **CrumblePaste**: its NVIDIA route (the Vulkan layer).
+- **[dakisback2/VIctory-Nvidia-Linux](https://github.com/dakisback2/VIctory-Nvidia-Linux)** (dakisback2): pool
+  reuse, and NVIDIA translator and barrier work being ported to `Kowalski` (wide loads first).
 - **[claude-enjoyer-6205-victory](https://github.com/claude-enjoyer-6205/claude-enjoyer-6205-victory)**: the
   ported (opt-in) card send and bake-source check, and its measured dead ends.
 - The community testers and writers whose measurements and write-ups pointed at the drains, the memory
